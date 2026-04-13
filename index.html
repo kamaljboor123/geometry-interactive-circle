@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    
+    <!-- Open Graph meta tags للمعاينة على فيسبوك ووسائل التواصل -->
+    <meta property="og:image" content="https://i.ibb.co/0pRFTk2L/OIG1-7.jpg">
+    <meta property="og:title" content="كمال جبور | الدائرة التفاعلية">
+    <meta property="og:description" content="تطبيق تفاعلي لرسم المضلعات وحساب المساحات مع تمارين وملء شاشة">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    
+    <title>كمال جبور | الدائرة التفاعلية - النسخة النهائية</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0a0f1a;
+            font-family: 'Segoe UI', 'Tahoma', system-ui, 'Cairo', sans-serif;
+            padding: 16px;
+            transition: all 0.3s ease;
+        }
+        body.fullscreen-mode {
+            padding: 0;
+            background: #03060c;
+        }
+        .project-card {
+            background: #11161f;
+            border-radius: 2rem;
+            padding: 1.2rem;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.6);
+            border: 1px solid rgba(72, 187, 255, 0.2);
+            width: 100%;
+            max-width: 850px;
+            margin: 0 auto;
+            transition: all 0.3s ease;
+        }
+        body.fullscreen-mode .project-card {
+            padding: 0;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            max-width: 100%;
+        }
+        
+        .brand {
+            text-align: center;
+            margin-bottom: 1rem;
+            background: #0c111a;
+            padding: 0.8rem;
+            border-radius: 1.5rem;
+        }
+        .brand h1 {
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, #F9C74F, #8AB4F8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 5px rgba(0,0,0,0.5);
+        }
+        .brand p {
+            color: #cbd5e6;
+            font-size: 0.75rem;
+            margin-top: 6px;
+            background: #0f1622;
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+        body.fullscreen-mode .brand { display: none; }
+        
+        .instruction-bar {
+            background: #0c111a;
+            border-radius: 1.2rem;
+            padding: 0.6rem 1rem;
+            margin-bottom: 1rem;
+            border-right: 3px solid #F9C74F;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .instruction-icon { font-size: 1.2rem; }
+        .instruction-text { color: #cbd5e6; font-size: 0.75rem; flex: 1; }
+        .instruction-text strong { color: #F9C74F; }
+        body.fullscreen-mode .instruction-bar { display: none; }
+        
+        .control-panel {
+            background: #0c111a;
+            border-radius: 1.2rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+        body.fullscreen-mode .control-panel { display: none; }
+        
+        .input-group { flex: 2; min-width: 120px; }
+        .input-group label { display: block; color: #b9c7d9; font-size: 0.7rem; margin-bottom: 4px; }
+        .input-group input {
+            width: 100%;
+            background: #010409;
+            border: 1px solid #2d3748;
+            padding: 10px 12px;
+            border-radius: 2rem;
+            color: #eef4ff;
+            font-size: 1rem;
+            text-align: center;
+            font-family: monospace;
+        }
+        .btn-draw {
+            background: #1e2a3e;
+            border: none;
+            padding: 0 1.2rem;
+            height: 42px;
+            border-radius: 2rem;
+            font-weight: bold;
+            color: #e0f2fe;
+            cursor: pointer;
+            border: 1px solid #334155;
+            font-size: 0.9rem;
+        }
+        .btn-draw:hover { background: #2a3a50; transform: scale(0.97); }
+        
+        .canvas-wrapper {
+            position: relative;
+            overflow: hidden;
+            background: #03060c;
+            border-radius: 28px;
+            margin: 0.5rem 0;
+            touch-action: none;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: #03060c;
+            cursor: grab;
+            touch-action: none;
+        }
+        canvas:active { cursor: grabbing; }
+        body.fullscreen-mode .canvas-wrapper {
+            border-radius: 0;
+            margin: 0;
+            height: 100vh;
+        }
+        body.fullscreen-mode canvas {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        
+        .zoom-controls {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 8px;
+            margin-bottom: 8px;
+        }
+        .zoom-btn {
+            background: #1e2a3e;
+            border: 1px solid #334155;
+            color: #e0f2fe;
+            font-size: 1.2rem;
+            font-weight: bold;
+            width: 40px;
+            height: 40px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .zoom-btn:hover { background: #2a3a50; transform: scale(0.95); }
+        .reset-btn {
+            background: #2a3a50;
+            border-color: #5b8cce;
+            width: auto;
+            padding: 0 16px;
+            font-size: 0.85rem;
+        }
+        .fullscreen-toggle {
+            background: #2a3a50;
+            border-color: #8ab4f8;
+        }
+        
+        .equations-section {
+            background: #0a0f17;
+            border-radius: 1.2rem;
+            padding: 0.8rem;
+            margin-top: 1rem;
+            font-size: 0.7rem;
+            color: #cbd5e6;
+            border: 1px solid #202531;
+        }
+        body.fullscreen-mode .equations-section { display: none; }
+        
+        .eq-title { color: #F9C74F; font-weight: bold; margin-bottom: 8px; font-size: 0.8rem; text-align: center; }
+        .eq-card { background: #0c111a; border-radius: 12px; padding: 8px; margin-bottom: 10px; }
+        .eq-name { color: #8ab4f8; font-weight: bold; margin-bottom: 6px; font-size: 0.75rem; }
+        .eq-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; justify-content: space-between; }
+        .eq-method { flex: 1; min-width: 180px; background: #0f1622; padding: 6px 8px; border-radius: 10px; }
+        .eq-method-title { color: #F9C74F; font-size: 0.65rem; margin-bottom: 4px; }
+        .eq-formula { font-family: monospace; font-size: 0.7rem; direction: ltr; text-align: center; word-break: break-word; color: #eef4ff; }
+        .eq-note { font-size: 0.6rem; color: #7e8a98; margin-top: 4px; }
+        
+        .exercise-section {
+            background: #0c111a;
+            border-radius: 1.2rem;
+            padding: 0.8rem;
+            margin-top: 1rem;
+            border: 1px solid #2a3a50;
+        }
+        body.fullscreen-mode .exercise-section { display: none; }
+        .ex-title {
+            color: #F9C74F;
+            font-weight: bold;
+            font-size: 0.8rem;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+        .ex-card {
+            background: #0f1622;
+            border-radius: 12px;
+            padding: 10px;
+            margin-top: 6px;
+        }
+        .ex-question {
+            color: #8ab4f8;
+            font-size: 0.8rem;
+            margin-bottom: 8px;
+        }
+        .ex-input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin: 8px 0;
+        }
+        .ex-input {
+            background: #010409;
+            border: 1px solid #2d3748;
+            padding: 8px 12px;
+            border-radius: 2rem;
+            color: #eef4ff;
+            width: 120px;
+            text-align: center;
+            font-family: monospace;
+        }
+        .ex-btn {
+            background: #1e2a3e;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 2rem;
+            color: white;
+            cursor: pointer;
+            font-size: 0.7rem;
+        }
+        .ex-btn:hover { background: #2a3a50; }
+        .ex-feedback {
+            font-size: 0.7rem;
+            margin-top: 8px;
+            padding: 6px;
+            border-radius: 12px;
+        }
+        .ex-correct { color: #4ade80; }
+        .ex-wrong { color: #ff6b6b; }
+        
+        .coords-table {
+            background: #0c111a;
+            border-radius: 12px;
+            margin-top: 12px;
+            padding: 8px;
+            overflow-x: auto;
+            border: 1px solid #2a3a50;
+        }
+        .coords-table table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            font-size: 0.7rem;
+        }
+        .coords-table th, .coords-table td { 
+            padding: 8px 6px; 
+            text-align: center; 
+            border-bottom: 1px solid #2a3342;
+            color: #cbd5e6;
+        }
+        .coords-table th { 
+            color: #F9C74F; 
+            background: #0f1622;
+            font-weight: bold;
+        }
+        .coords-table td {
+            font-family: monospace;
+        }
+        
+        .calculations {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 8px;
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px solid #2a3342;
+        }
+        .calc-item { background: #0c111a; border-radius: 12px; padding: 6px 8px; text-align: center; }
+        .calc-label { color: #8ab4f8; font-size: 0.65rem; }
+        .calc-value { color: #F9C74F; font-weight: bold; font-size: 0.8rem; font-family: monospace; }
+        
+        .footer { text-align: center; margin-top: 1rem; font-size: 0.65rem; color: #7e8a98; padding-top: 0.8rem; border-top: 1px solid #1e2635; }
+        body.fullscreen-mode .footer { display: none; }
+        
+        @media (max-width: 600px) {
+            body { padding: 12px; }
+            .eq-row { flex-direction: column; gap: 6px; }
+            .calculations { grid-template-columns: 1fr 1fr; }
+            .coords-table th, .coords-table td { padding: 6px 3px; font-size: 0.65rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="project-card">
+    <div class="brand">
+        <h1>⚡ الدائرة التفاعلية</h1>
+        <p>النسخة النهائية · تمارين تفاعلية · معادلات · ملء شاشة</p>
+    </div>
+    
+    <div class="instruction-bar">
+        <div class="instruction-icon">💡</div>
+        <div class="instruction-text">
+            <strong>جرب تغيير الرقم (1 إلى 9)</strong> ثم حل التمارين أدناه. 
+            الأضلاع مرمزة بأحرف <strong>a, b, c, ...</strong> على الرسم نفسه.
+        </div>
+    </div>
+    
+    <div class="control-panel">
+        <div class="input-group">
+            <label>🔢 الرقم (1 - 9) ← غيّره لتشكيل مضلعات مختلفة</label>
+            <input type="number" id="numberInput" value="3" min="1" max="9" step="1" placeholder="أدخل 1 إلى 9">
+        </div>
+        <button class="btn-draw" id="drawBtn">🎨 ارسم</button>
+    </div>
+    
+    <div class="canvas-wrapper" id="canvasWrapper">
+        <canvas id="mainCanvas" width="500" height="500"></canvas>
+    </div>
+    
+    <div class="zoom-controls">
+        <button class="zoom-btn" id="zoomOutBtn" title="تصغير">−</button>
+        <button class="zoom-btn" id="zoomInBtn" title="تكبير">+</button>
+        <button class="zoom-btn reset-btn" id="resetViewBtn" title="إعادة تعيين">⟳</button>
+        <button class="zoom-btn fullscreen-toggle" id="fullscreenBtn" title="ملء الشاشة">⛶</button>
+    </div>
+    
+    <div class="equations-section">
+        <div class="eq-title">📐 المعادلات بالصيغتين (فيثاغورس / الزوايا)</div>
+        
+        <div class="eq-card">
+            <div class="eq-name">📏 طول الضلع</div>
+            <div class="eq-row">
+                <div class="eq-method"><div class="eq-method-title">📍 فيثاغورس</div><div class="eq-formula">L = √[(xᵢ₊₁-xᵢ)²+(yᵢ₊₁-yᵢ)²]</div></div>
+                <div class="eq-method"><div class="eq-method-title">📐 الزاوية</div><div class="eq-formula">L = 2×R×sin(Δθ/2)</div></div>
+            </div>
+        </div>
+        
+        <div class="eq-card">
+            <div class="eq-name">🟠 قطر الدائرة الجديدة</div>
+            <div class="eq-row">
+                <div class="eq-method"><div class="eq-method-title">📍 فيثاغورس</div><div class="eq-formula">D = √[(x₂-x₁)²+(y₂-y₁)²]</div></div>
+                <div class="eq-method"><div class="eq-method-title">📐 الزاوية</div><div class="eq-formula">D = 2×R×sin(θ₂/2)</div></div>
+            </div>
+        </div>
+        
+        <div class="eq-card">
+            <div class="eq-name">🟣 مساحة الدائرة الجديدة</div>
+            <div class="eq-row">
+                <div class="eq-method"><div class="eq-method-title">📍 فيثاغورس</div><div class="eq-formula">A = π×(D/2)²</div></div>
+                <div class="eq-method"><div class="eq-method-title">📐 الزاوية</div><div class="eq-formula">A = π×R²×sin²(θ₂/2)</div></div>
+            </div>
+        </div>
+        
+        <div class="eq-card">
+            <div class="eq-name">🟩 مساحة المضلع</div>
+            <div class="eq-row">
+                <div class="eq-method"><div class="eq-method-title">📍 صيغة الحذاء</div><div class="eq-formula">A = ½|Σ(xᵢyᵢ₊₁ - xᵢ₊₁yᵢ)|</div></div>
+                <div class="eq-method"><div class="eq-method-title">📐 تقسيم مثلثات</div><div class="eq-formula">A = (R²/2)×Σ sin(Δθᵢ)</div></div>
+            </div>
+            <div class="eq-note" style="text-align:center;">📊 نسبة المساحات = (r_new/R)² = sin²(θ₂/2)</div>
+        </div>
+    </div>
+    
+    <div class="exercise-section">
+        <div class="ex-title">🧪 تمارين تفاعلية</div>
+        
+        <div class="ex-card">
+            <div class="ex-question">📐 احسب مساحة المضلع الحالي (بكسل²)</div>
+            <div class="ex-input-group">
+                <input type="number" id="polygonAreaInput" class="ex-input" placeholder="أدخل المساحة" step="any">
+                <button class="ex-btn" id="checkPolygonAreaBtn">تحقق</button>
+            </div>
+            <div id="polygonAreaFeedback" class="ex-feedback"></div>
+        </div>
+        
+        <div class="ex-card">
+            <div class="ex-question">🟣 احسب مساحة الدائرة البرتقالية (الجديدة) (بكسل²)</div>
+            <div class="ex-input-group">
+                <input type="number" id="newCircleAreaInput" class="ex-input" placeholder="أدخل المساحة" step="any">
+                <button class="ex-btn" id="checkCircleAreaBtn">تحقق</button>
+            </div>
+            <div id="circleAreaFeedback" class="ex-feedback"></div>
+        </div>
+        
+        <div class="eq-note" style="text-align:center; margin-top:6px;">✨ غيّر الرقم أعلاه لتوليد أشكال جديدة وكرر التمارين</div>
+    </div>
+    
+    <div class="coords-table">
+        <div style="color:#F9C74F; font-size:0.75rem; margin-bottom:8px; text-align:center;">📍 إحداثيات النقاط على الدائرة</div>
+        <table id="pointsTable">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>الزاوية (درجة)</th>
+                    <th>X (بكسل)</th>
+                    <th>Y (بكسل)</th>
+                </tr>
+            </thead>
+            <tbody id="pointsTableBody">
+                <tr><td colspan="4" style="text-align:center; color:#7e8a98;">... جاري التحميل ...</td></tr>
+            </tbody>
+        </table>
+        <div class="eq-note" style="text-align:center; margin-top:6px;">المركز: (250, 250) | نصف القطر: 200 بكسل</div>
+    </div>
+    
+    <div class="calculations">
+        <div class="calc-item"><div class="calc-label">📐 عدد الأضلاع</div><div class="calc-value" id="numSides">-</div></div>
+        <div class="calc-item"><div class="calc-label">🟠 مساحة المضلع</div><div class="calc-value" id="polygonAreaDisplay">-</div></div>
+        <div class="calc-item"><div class="calc-label">🟣 مساحة الدائرة الجديدة</div><div class="calc-value" id="newCircleAreaDisplay">-</div></div>
+        <div class="calc-item"><div class="calc-label">📊 نسبة المساحات</div><div class="calc-value" id="areaRatio">-</div></div>
+    </div>
+    
+    <div class="footer">
+        🧠 Kamal Jbour – ابتكار منطقي | اسحب · كبّر · الأضلاع مرمزة بأحرف | التمارين تتحقق من إجاباتك
+    </div>
+</div>
+
+<script>
+    (function(){
+        const canvas = document.getElementById('mainCanvas');
+        const ctx = canvas.getContext('2d');
+        const size = 500;
+        canvas.width = size;
+        canvas.height = size;
+        const centerX = size/2;
+        const centerY = size/2;
+        const radius = 200;
+        const originalCircleArea = Math.PI * radius * radius;
+        
+        const CIRCLE_COLOR = "#5a7d9a";
+        const CIRCLE_LINE_WIDTH = 1.8;
+        const AXIS_COLOR = "#4a5b6e";
+        const AXIS_WIDTH = 1.2;
+        const GRID_COLOR = "#2a3a4a";
+        const DIAM_CIRCLE_FILL = "rgba(255, 140, 0, 0.08)";
+        const DIAM_CIRCLE_STROKE = "rgba(255, 140, 0, 0.7)";
+        const DIAM_CIRCLE_WIDTH = 2.0;
+        const FARTHEST_LINE_COLOR = "#4ade80";
+        const FARTHEST_LINE_WIDTH = 1.8;
+        const POINT_COLOR = "#FF4D6D";
+        const POINT_RADIUS = 5.5;
+        const LINE_COLOR = "#F9C74F";
+        const LINE_WIDTH = 2.2;
+        const TEXT_COLOR = "#BBBBFF";
+        const TEXT_FONT = "bold 13px 'Segoe UI'";
+        const SIDE_LETTER_COLOR = "#FFFFFF";
+        
+        let currentAngles = [];
+        let currentNum = 3;
+        let currentCircleData = null;
+        const sideLetters = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'];
+        
+        const wrapper = document.getElementById('canvasWrapper');
+        let scale = 1;
+        let translateX = 0, translateY = 0;
+        let isDragging = false;
+        let startX, startY;
+        const PAN_LIMIT = 150;
+        
+        function applyTransform() {
+            let limitedX = Math.min(PAN_LIMIT, Math.max(-PAN_LIMIT, translateX));
+            let limitedY = Math.min(PAN_LIMIT, Math.max(-PAN_LIMIT, translateY));
+            if (limitedX !== translateX) translateX = limitedX;
+            if (limitedY !== translateY) translateY = limitedY;
+            canvas.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+        }
+        
+        function resetTransform() { scale = 1; translateX = 0; translateY = 0; applyTransform(); }
+        function zoomBy(delta, clientX, clientY) {
+            let oldScale = scale;
+            let newScale = scale * delta;
+            newScale = Math.min(3, Math.max(0.5, newScale));
+            if (newScale === oldScale) return;
+            const rect = wrapper.getBoundingClientRect();
+            const centerX_wrapper = rect.width / 2;
+            const centerY_wrapper = rect.height / 2;
+            let cx = clientX !== undefined ? clientX - rect.left : centerX_wrapper;
+            let cy = clientY !== undefined ? clientY - rect.top : centerY_wrapper;
+            scale = newScale;
+            translateX = (translateX - cx) * (newScale / oldScale) + cx;
+            translateY = (translateY - cy) * (newScale / oldScale) + cy;
+            applyTransform();
+        }
+        document.getElementById('zoomInBtn').addEventListener('click', () => zoomBy(1.2));
+        document.getElementById('zoomOutBtn').addEventListener('click', () => zoomBy(0.8));
+        document.getElementById('resetViewBtn').addEventListener('click', resetTransform);
+        
+        canvas.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            startX = e.clientX - translateX;
+            startY = e.clientY - translateY;
+            canvas.style.cursor = 'grabbing';
+            e.preventDefault();
+        });
+        window.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            translateX = e.clientX - startX;
+            translateY = e.clientY - startY;
+            applyTransform();
+        });
+        window.addEventListener('mouseup', () => { isDragging = false; canvas.style.cursor = 'grab'; });
+        
+        let initialDistance = 0, initialScale = 1, initialTranslateX = 0, initialTranslateY = 0, touchStartX, touchStartY;
+        function getDistance(touches) { return Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY); }
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            if (e.touches.length === 1) {
+                isDragging = true;
+                startX = e.touches[0].clientX - translateX;
+                startY = e.touches[0].clientY - translateY;
+            } else if (e.touches.length === 2) {
+                isDragging = false;
+                initialDistance = getDistance(e.touches);
+                initialScale = scale;
+                initialTranslateX = translateX;
+                initialTranslateY = translateY;
+                const rect = wrapper.getBoundingClientRect();
+                touchStartX = (e.touches[0].clientX + e.touches[1].clientX) / 2 - rect.left;
+                touchStartY = (e.touches[0].clientY + e.touches[1].clientY) / 2 - rect.top;
+            }
+        });
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            if (e.touches.length === 1 && isDragging) {
+                translateX = e.touches[0].clientX - startX;
+                translateY = e.touches[0].clientY - startY;
+                applyTransform();
+            } else if (e.touches.length === 2) {
+                const newDistance = getDistance(e.touches);
+                const scaleFactor = newDistance / initialDistance;
+                let newScale = initialScale * scaleFactor;
+                newScale = Math.min(3, Math.max(0.5, newScale));
+                if (newScale !== scale) {
+                    scale = newScale;
+                    const rect = wrapper.getBoundingClientRect();
+                    const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2 - rect.left;
+                    const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2 - rect.top;
+                    translateX = initialTranslateX + (midX - touchStartX) * (1 - scaleFactor);
+                    translateY = initialTranslateY + (midY - touchStartY) * (1 - scaleFactor);
+                    applyTransform();
+                }
+            }
+        });
+        canvas.addEventListener('touchend', () => { isDragging = false; initialDistance = 0; });
+        wrapper.addEventListener('touchstart', (e) => { if (e.target === canvas) e.preventDefault(); });
+        
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+        function toggleFullscreen() {
+            document.body.classList.toggle('fullscreen-mode');
+            if (document.body.classList.contains('fullscreen-mode')) {
+                fullscreenBtn.textContent = '✕';
+                fullscreenBtn.title = 'خروج من ملء الشاشة';
+            } else {
+                fullscreenBtn.textContent = '⛶';
+                fullscreenBtn.title = 'ملء الشاشة';
+            }
+            setTimeout(() => { resetTransform(); renderAll(); }, 50);
+        }
+        fullscreenBtn.addEventListener('click', toggleFullscreen);
+        
+        function clearCanvas() { ctx.clearRect(0, 0, size, size); ctx.fillStyle = "#03060c"; ctx.fillRect(0, 0, size, size); }
+        
+        function drawGridAndTicks() {
+            const step = 50, minVal = -300, maxVal = 300;
+            ctx.save();
+            ctx.strokeStyle = GRID_COLOR;
+            ctx.lineWidth = 0.6;
+            ctx.fillStyle = "#7e8a98";
+            ctx.font = "10px monospace";
+            for (let y = minVal; y <= maxVal; y += step) {
+                const yPos = centerY + y;
+                if (yPos >= 0 && yPos <= size) {
+                    ctx.beginPath(); ctx.moveTo(0, yPos); ctx.lineTo(size, yPos); ctx.stroke();
+                    if (y !== 0) ctx.fillText(y, centerX + 5, yPos - 3);
+                }
+            }
+            for (let x = minVal; x <= maxVal; x += step) {
+                const xPos = centerX + x;
+                if (xPos >= 0 && xPos <= size) {
+                    ctx.beginPath(); ctx.moveTo(xPos, 0); ctx.lineTo(xPos, size); ctx.stroke();
+                    if (x !== 0) ctx.fillText(x, xPos + 3, centerY - 5);
+                }
+            }
+            ctx.restore();
+        }
+        
+        function drawAxes() {
+            ctx.beginPath();
+            ctx.moveTo(0, centerY); ctx.lineTo(size, centerY);
+            ctx.moveTo(centerX, 0); ctx.lineTo(centerX, size);
+            ctx.strokeStyle = AXIS_COLOR; ctx.lineWidth = AXIS_WIDTH; ctx.stroke();
+            ctx.fillStyle = AXIS_COLOR; ctx.font = "10px monospace";
+            ctx.fillText("X", size-8, centerY-3); ctx.fillText("Y", centerX+5, 10);
+            ctx.fillText("0°", centerX+radius+5, centerY-3); ctx.fillText("180°", centerX-radius-20, centerY-3);
+            ctx.fillText("90°", centerX+3, centerY-radius-5); ctx.fillText("270°", centerX+3, centerY+radius+12);
+            ctx.fillStyle = "#aab8c5"; ctx.fillText("(0,0)", centerX+5, centerY-3);
+            ctx.beginPath(); ctx.arc(centerX, centerY, 3, 0, 2*Math.PI); ctx.fillStyle = "#FF6666"; ctx.fill();
+        }
+        
+        function drawOriginalCircle() {
+            ctx.beginPath(); ctx.arc(centerX, centerY, radius, 0, 2*Math.PI);
+            ctx.strokeStyle = CIRCLE_COLOR; ctx.lineWidth = CIRCLE_LINE_WIDTH; ctx.stroke();
+            ctx.beginPath(); ctx.arc(centerX, centerY, radius, 0, 2*Math.PI);
+            ctx.strokeStyle = "#3a6b8f"; ctx.lineWidth = 0.6; ctx.stroke();
+        }
+        
+        function drawNewCircle(cx, cy, r) {
+            if (r <= 0) return;
+            ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2*Math.PI);
+            ctx.fillStyle = DIAM_CIRCLE_FILL; ctx.fill();
+            ctx.strokeStyle = DIAM_CIRCLE_STROKE; ctx.lineWidth = DIAM_CIRCLE_WIDTH; ctx.stroke();
+        }
+        
+        function drawFarthestLine(firstAngle, farthestAngle) {
+            const x1 = centerX + radius * Math.cos(firstAngle);
+            const y1 = centerY + radius * Math.sin(firstAngle);
+            const x2 = centerX + radius * Math.cos(farthestAngle);
+            const y2 = centerY + radius * Math.sin(farthestAngle);
+            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+            ctx.strokeStyle = FARTHEST_LINE_COLOR; ctx.lineWidth = FARTHEST_LINE_WIDTH; ctx.stroke();
+        }
+        
+        function drawPointWithLabel(angleRad, label) {
+            const x = centerX + radius * Math.cos(angleRad);
+            const y = centerY + radius * Math.sin(angleRad);
+            ctx.beginPath(); ctx.arc(x, y, POINT_RADIUS, 0, 2*Math.PI);
+            ctx.fillStyle = POINT_COLOR; ctx.fill();
+            ctx.beginPath(); ctx.arc(x, y, POINT_RADIUS-1, 0, 2*Math.PI);
+            ctx.strokeStyle = "#ffffff80"; ctx.lineWidth = 1; ctx.stroke();
+            ctx.font = TEXT_FONT; ctx.fillStyle = TEXT_COLOR;
+            let offsetX = Math.cos(angleRad) * (radius * 0.08);
+            let offsetY = Math.sin(angleRad) * (radius * 0.08);
+            ctx.fillText(label.toString(), x + offsetX + 5, y + offsetY - 5);
+        }
+        
+        function drawLineBetweenAngles(angle1, angle2) {
+            const x1 = centerX + radius * Math.cos(angle1);
+            const y1 = centerY + radius * Math.sin(angle1);
+            const x2 = centerX + radius * Math.cos(angle2);
+            const y2 = centerY + radius * Math.sin(angle2);
+            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+            ctx.strokeStyle = LINE_COLOR; ctx.lineWidth = LINE_WIDTH; ctx.stroke();
+        }
+        
+        function drawSideLetters(angles) {
+            if (angles.length < 2) return;
+            const n = angles.length;
+            for (let i = 0; i < n; i++) {
+                const angle1 = angles[i];
+                const angle2 = angles[(i+1) % n];
+                const x1 = centerX + radius * Math.cos(angle1);
+                const y1 = centerY + radius * Math.sin(angle1);
+                const x2 = centerX + radius * Math.cos(angle2);
+                const y2 = centerY + radius * Math.sin(angle2);
+                const midX = (x1 + x2) / 2;
+                const midY = (y1 + y2) / 2;
+                const letter = i < sideLetters.length ? sideLetters[i] : String.fromCharCode(97 + i);
+                ctx.save();
+                ctx.font = "bold 14px 'Segoe UI'";
+                ctx.fillStyle = SIDE_LETTER_COLOR;
+                ctx.shadowColor = "black";
+                ctx.shadowBlur = 3;
+                ctx.fillText(letter, midX - 5, midY + 5);
+                ctx.restore();
+            }
+        }
+        
+        function drawPolygonFromAngles(angles) {
+            if (angles.length < 2) return;
+            for (let i = 0; i < angles.length - 1; i++) drawLineBetweenAngles(angles[i], angles[i+1]);
+            if (angles.length >= 3) drawLineBetweenAngles(angles[angles.length-1], angles[0]);
+            drawSideLetters(angles);
+        }
+        
+        function drawAllPointsWithLabels(angles) {
+            for (let idx = 0; idx < angles.length; idx++) drawPointWithLabel(angles[idx], idx+1);
+        }
+        
+        function generateFixedFirstAngles(n) {
+            let angles = [0];
+            const minDiff = 0.12;
+            for (let i = 1; i < n; i++) {
+                let newAngle, ok;
+                do {
+                    newAngle = Math.random() * 2 * Math.PI;
+                    ok = true;
+                    for (let a of angles) if (Math.abs(newAngle - a) < minDiff || Math.abs(newAngle - a) > (2*Math.PI - minDiff)) { ok = false; break; }
+                } while (!ok);
+                angles.push(newAngle);
+            }
+            angles.sort((a,b) => a - b);
+            return angles;
+        }
+        
+        function polygonArea(angles) {
+            if (angles.length < 3) return 0;
+            let area = 0;
+            for (let i = 0; i < angles.length; i++) {
+                let x1 = centerX + radius * Math.cos(angles[i]);
+                let y1 = centerY + radius * Math.sin(angles[i]);
+                let x2 = centerX + radius * Math.cos(angles[(i+1) % angles.length]);
+                let y2 = centerY + radius * Math.sin(angles[(i+1) % angles.length]);
+                area += x1 * y2 - x2 * y1;
+            }
+            return Math.abs(area) / 2;
+        }
+        
+        function findFarthestPointFromFirst(angles) {
+            if (angles.length < 2) return null;
+            const firstAngle = angles[0];
+            const x1 = centerX + radius * Math.cos(firstAngle);
+            const y1 = centerY + radius * Math.sin(firstAngle);
+            let maxDist = 0, farthestAngle = firstAngle;
+            for (let i = 1; i < angles.length; i++) {
+                const x2 = centerX + radius * Math.cos(angles[i]);
+                const y2 = centerY + radius * Math.sin(angles[i]);
+                const dist = Math.hypot(x2 - x1, y2 - y1);
+                if (dist > maxDist) { maxDist = dist; farthestAngle = angles[i]; }
+            }
+            const xFarthest = centerX + radius * Math.cos(farthestAngle);
+            const yFarthest = centerY + radius * Math.sin(farthestAngle);
+            const midX = (x1 + xFarthest) / 2, midY = (y1 + yFarthest) / 2;
+            const newRadiusVal = maxDist / 2;
+            return { farthestAngle, midX, midY, newRadius: newRadiusVal, diameter: maxDist, centerDist: Math.hypot(midX - centerX, midY - centerY) };
+        }
+        
+        function drawAndCalculate(angles) {
+            if (angles.length < 2) return null;
+            const data = findFarthestPointFromFirst(angles);
+            if (data && data.newRadius > 0) {
+                drawNewCircle(data.midX, data.midY, data.newRadius);
+                drawFarthestLine(angles[0], data.farthestAngle);
+                return data;
+            }
+            return null;
+        }
+        
+        function updateCoordsTable(angles) {
+            const tbody = document.getElementById('pointsTableBody');
+            if (!angles.length) { 
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">لا توجد نقاط</td></tr>';
+                return; 
+            }
+            let html = '';
+            for (let i = 0; i < angles.length; i++) {
+                const deg = (angles[i] * 180 / Math.PI).toFixed(1);
+                const x = (centerX + radius * Math.cos(angles[i])).toFixed(1);
+                const y = (centerY + radius * Math.sin(angles[i])).toFixed(1);
+                html += `<tr>
+                            <td style="color:#F9C74F; font-weight:bold;">${i+1}</td>
+                            <td>${deg}°</td>
+                            <td>${x}</td>
+                            <td>${y}</td>
+                          </tr>`;
+            }
+            tbody.innerHTML = html;
+        }
+        
+        function updateUI(angles, circleData) {
+            const n = angles.length;
+            document.getElementById('numSides').textContent = n;
+            const area = polygonArea(angles);
+            document.getElementById('polygonAreaDisplay').textContent = area.toFixed(2);
+            if (circleData && circleData.newRadius) {
+                const newArea = Math.PI * circleData.newRadius * circleData.newRadius;
+                document.getElementById('newCircleAreaDisplay').textContent = newArea.toFixed(2);
+                document.getElementById('areaRatio').textContent = (newArea / originalCircleArea).toFixed(4);
+            } else {
+                document.getElementById('newCircleAreaDisplay').textContent = "---";
+                document.getElementById('areaRatio').textContent = "---";
+            }
+            updateCoordsTable(angles);
+        }
+        
+        function renderAll() {
+            clearCanvas();
+            drawGridAndTicks();
+            drawAxes();
+            drawOriginalCircle();
+            if (currentAngles.length === 0) return;
+            if (currentNum === 1) {
+                drawAllPointsWithLabels(currentAngles);
+                currentCircleData = null;
+            } else if (currentNum === 2) {
+                drawLineBetweenAngles(currentAngles[0], currentAngles[1]);
+                drawAllPointsWithLabels(currentAngles);
+                currentCircleData = drawAndCalculate(currentAngles);
+            } else if (currentNum >= 3 && currentNum <= 9) {
+                drawPolygonFromAngles(currentAngles);
+                drawAllPointsWithLabels(currentAngles);
+                currentCircleData = drawAndCalculate(currentAngles);
+            }
+            updateUI(currentAngles, currentCircleData);
+            
+            document.getElementById('polygonAreaFeedback').innerHTML = '';
+            document.getElementById('circleAreaFeedback').innerHTML = '';
+            document.getElementById('polygonAreaInput').value = '';
+            document.getElementById('newCircleAreaInput').value = '';
+        }
+        
+        function updateByNumber(num) {
+            currentNum = num;
+            currentAngles = generateFixedFirstAngles(num);
+            renderAll();
+        }
+        
+        function checkPolygonArea() {
+            const userValue = parseFloat(document.getElementById('polygonAreaInput').value);
+            const correctValue = polygonArea(currentAngles);
+            const feedbackDiv = document.getElementById('polygonAreaFeedback');
+            if (isNaN(userValue)) {
+                feedbackDiv.innerHTML = '❌ الرجاء إدخال قيمة رقمية';
+                feedbackDiv.className = 'ex-feedback ex-wrong';
+                return;
+            }
+            const tolerance = 0.5;
+            if (Math.abs(userValue - correctValue) <= tolerance) {
+                feedbackDiv.innerHTML = `✅ صحيح! مساحة المضلع = ${correctValue.toFixed(2)} بكسل². أحسنت.`;
+                feedbackDiv.className = 'ex-feedback ex-correct';
+            } else {
+                feedbackDiv.innerHTML = `❌ خطأ. المساحة الصحيحة هي ${correctValue.toFixed(2)} بكسل². استخدم المعادلات أعلاه.`;
+                feedbackDiv.className = 'ex-feedback ex-wrong';
+            }
+        }
+        
+        function checkCircleArea() {
+            const userValue = parseFloat(document.getElementById('newCircleAreaInput').value);
+            let correctValue = 0;
+            if (currentCircleData && currentCircleData.newRadius) {
+                correctValue = Math.PI * currentCircleData.newRadius * currentCircleData.newRadius;
+            }
+            const feedbackDiv = document.getElementById('circleAreaFeedback');
+            if (isNaN(userValue)) {
+                feedbackDiv.innerHTML = '❌ الرجاء إدخال قيمة رقمية';
+                feedbackDiv.className = 'ex-feedback ex-wrong';
+                return;
+            }
+            const tolerance = 0.5;
+            if (Math.abs(userValue - correctValue) <= tolerance) {
+                feedbackDiv.innerHTML = `✅ صحيح! مساحة الدائرة البرتقالية = ${correctValue.toFixed(2)} بكسل². ممتاز!`;
+                feedbackDiv.className = 'ex-feedback ex-correct';
+            } else {
+                feedbackDiv.innerHTML = `❌ خطأ. المساحة الصحيحة هي ${correctValue.toFixed(2)} بكسل². تذكر: A = π × r² حيث r = نصف القطر الجديد.`;
+                feedbackDiv.className = 'ex-feedback ex-wrong';
+            }
+        }
+        
+        document.getElementById('checkPolygonAreaBtn').addEventListener('click', checkPolygonArea);
+        document.getElementById('checkCircleAreaBtn').addEventListener('click', checkCircleArea);
+        
+        const numberInput = document.getElementById('numberInput');
+        const drawBtn = document.getElementById('drawBtn');
+        function handleDraw() {
+            let val = parseInt(numberInput.value, 10);
+            if (isNaN(val)) val = 3;
+            val = Math.min(9, Math.max(1, val));
+            numberInput.value = val;
+            updateByNumber(val);
+        }
+        drawBtn.addEventListener('click', handleDraw);
+        numberInput.addEventListener('change', handleDraw);
+        updateByNumber(3);
+    })();
+</script>
+</body>
+</html>
